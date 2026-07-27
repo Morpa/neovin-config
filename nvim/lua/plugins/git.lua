@@ -108,6 +108,36 @@ return {
     },
   },
 
+  -- Lazygit: TUI de git standalone (o binário `lazygit`) num terminal flutuante
+  -- do Neovim. Complementar ao Neogit — pra quem já conhece os atalhos do
+  -- lazygit ou quer a interface idêntica à do terminal.
+  -- Requer o binário `lazygit` instalado (brew install lazygit).
+  {
+    "kdheepak/lazygit.nvim",
+    cmd = { "LazyGit", "LazyGitCurrentFile", "LazyGitFilter" },
+    dependencies = { "nvim-lua/plenary.nvim" },
+    keys = {
+      { "<leader>gl", ":LazyGit<CR>", desc = "Abrir lazygit" },
+    },
+    config = function()
+      -- Sempre entra em modo insert ao abrir o terminal do lazygit, senão as
+      -- teclas (q, enter etc.) ficam presas no modo Normal do Neovim em vez
+      -- de chegar até o lazygit.
+      vim.api.nvim_create_autocmd("TermOpen", {
+        pattern = "term://*lazygit*",
+        command = "startinsert",
+      })
+      -- Botão de pânico: <C-q> dentro do terminal do lazygit fecha a janela
+      -- na força, não importa em que tela do lazygit você esteja.
+      vim.api.nvim_create_autocmd("TermOpen", {
+        pattern = "term://*lazygit*",
+        callback = function(args)
+          vim.keymap.set({ "t", "n" }, "<C-q>", "<C-\\><C-n>:bd!<CR>", { buffer = args.buf, silent = true })
+        end,
+      })
+    end,
+  },
+
   -- Git Conflict (Neovim 0.11+): resolver conflitos visualmente
   {
     "akinsho/git-conflict.nvim",

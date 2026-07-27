@@ -91,6 +91,30 @@ return {
             
             -- Habilita inlay hints (como VSCode mostra tipos e nomes de parâmetros)
             vim.lsp.inlay_hint.enable(true)
+
+            -- Organiza/ordena imports ao salvar, via code action do LSP
+            -- (ts_ls, vue_ls e astro suportam "source.organizeImports").
+            -- Go já é coberto pelo goimports em formatting.lua. Rust não entra
+            -- aqui: rust-analyzer não expõe organizeImports como code action.
+            local function organize_imports()
+                local params = vim.lsp.util.make_range_params(nil, "utf-8")
+                params.context = { only = { "source.organizeImports" } }
+                local results = vim.lsp.buf_request_sync(0, "textDocument/codeAction", params, 1000)
+                for _, res in pairs(results or {}) do
+                    for _, action in pairs(res.result or {}) do
+                        if action.edit then
+                            vim.lsp.util.apply_workspace_edit(action.edit, "utf-8")
+                        elseif action.command then
+                            vim.lsp.buf.execute_command(action.command)
+                        end
+                    end
+                end
+            end
+
+            vim.api.nvim_create_autocmd("BufWritePre", {
+                pattern = { "*.ts", "*.tsx", "*.js", "*.jsx", "*.vue", "*.astro" },
+                callback = organize_imports,
+            })
             
             -- Atalhos que só existem quando um LSP está ativo no buffer atual
             vim.api.nvim_create_autocmd("LspAttach", {

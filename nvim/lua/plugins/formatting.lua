@@ -16,7 +16,7 @@ return {
       html = { "prettier" },
       markdown = { "prettier" },
       rust = { "rustfmt" },
-      go = { "gofmt" },
+      go = { "goimports" }, -- gofmt + organiza/ordena imports (stdlib vs. terceiros)
       lua = { "stylua" },
     },
     format_on_save = {
