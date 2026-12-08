@@ -4,7 +4,11 @@
 return {
   "stevearc/oil.nvim",
   dependencies = { "nvim-tree/nvim-web-devicons" },
-  opts = {},
+  opts = {
+    -- Mostra arquivos ocultos (dotfiles) por padrão. O oil não filtra
+    -- arquivos ignorados pelo git, então só o show_hidden é necessário.
+    view_options = { show_hidden = true },
+  },
   keys = {
     {
       "-",

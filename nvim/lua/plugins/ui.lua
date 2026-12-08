@@ -74,6 +74,16 @@ return {
       explorer = {
         replace_netrw = true, -- abre sozinho no lugar do netrw ao iniciar numa pasta
       },
+      -- Configuração do picker do explorer (o bloco `explorer` acima só aceita
+      -- replace_netrw/trash). hidden/ignored ficam na fonte do picker.
+      picker = {
+        sources = {
+          explorer = {
+            hidden = true,  -- mostra arquivos ocultos (dotfiles) por padrão
+            ignored = true, -- mostra arquivos ignorados pelo git por padrão
+          },
+        },
+      },
       -- Guias de indentação (substitui o indent-blankline.nvim), com a guia
       -- do escopo/bloco atual destacada.
       indent = {},
