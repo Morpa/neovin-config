@@ -13,7 +13,7 @@ return {
             enabled = true,
             auto_trigger = true,
             -- accept = false: o Tab não é mapeado aqui, quem decide o que o Tab faz
-            -- é o nvim-cmp (completion.lua) — se há sugestão fantasma do Copilot
+            -- é o blink.cmp (completion.lua) — se há sugestão fantasma do Copilot
             -- visível, Tab aceita ela; senão, Tab navega o menu do autocomplete.
             keymap = {
                 accept = false,

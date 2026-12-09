@@ -1,18 +1,8 @@
--- Autopairs: fecha automaticamente parênteses, colchetes, chaves e aspas
--- (abrir "{" já insere o "}" e deixa o cursor entre os dois).
+-- Fecha automaticamente parênteses, colchetes, chaves e aspas (abrir "{" já
+-- insere o "}" e deixa o cursor entre os dois). mini.pairs é mais leve que o
+-- nvim-autopairs; o auto-fechar de "()" ao aceitar função é do blink.cmp.
 return {
-  "windwp/nvim-autopairs",
+  "nvim-mini/mini.pairs",
   event = "InsertEnter",
-  dependencies = { "hrsh7th/nvim-cmp" },
   opts = {},
-  config = function(_, opts)
-    local autopairs = require("nvim-autopairs")
-    autopairs.setup(opts)
-
-    -- Integra com o nvim-cmp: confirmar uma função no autocomplete já insere
-    -- os parênteses "()" (ex: aceitar "console.log" vira "console.log()").
-    local cmp_autopairs = require("nvim-autopairs.completion.cmp")
-    local cmp = require("cmp")
-    cmp.event:on("confirm_done", cmp_autopairs.on_confirm_done())
-  end,
 }

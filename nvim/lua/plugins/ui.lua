@@ -16,7 +16,7 @@ return {
   -- Statusline (barra inferior com nome do arquivo, posição do cursor, git branch etc.)
   {
     "nvim-lualine/lualine.nvim",
-    dependencies = { "nvim-tree/nvim-web-devicons" },
+    dependencies = { "nvim-mini/mini.icons" },
     event = "VeryLazy",
     config = function()
       -- Breadcrumbs do nvim-navic (caminho type > method > linha) na statusline.
@@ -49,13 +49,19 @@ return {
   {
     "akinsho/bufferline.nvim",
     version = "*",
-    dependencies = { "nvim-tree/nvim-web-devicons" },
+    dependencies = { "nvim-mini/mini.icons" },
     event = "VeryLazy",
     config = function()
       require("bufferline").setup({
         options = {
           diagnostics = "nvim_lsp", -- mostra contagem de erros/avisos na aba
-          separator_style = "slant",
+          -- "slant" desenhava triângulos brancos por causa do fundo transparente;
+          -- "thin" é só uma linha fina e combina com qualquer fundo.
+          separator_style = "thin",
+          indicator = { style = "underline" }, -- sublinha a aba ativa
+          show_buffer_close_icons = false,
+          show_close_icon = false,
+          max_name_length = 24,
           always_show_bufferline = true,
           -- reserva o espaço da árvore de arquivos, senão as abas começam
           -- desenhando por cima dela em vez de começar depois
@@ -67,7 +73,6 @@ return {
             -- nunca casava e a aba era desenhada por cima do painel.
             {
               filetype = "snacks_layout_box",
-              text = "Explorador de arquivos",
               highlight = "Directory",
               separator = true,
             },
@@ -95,6 +100,53 @@ return {
       -- Registra o atalho de liga/desliga do dim (usa o helper de toggle do
       -- próprio snacks, que também mostra a descrição no which-key).
       Snacks.toggle.dim():map("<leader>ud")
+
+      -- Se a última janela de arquivo foi fechada e só sobrou o explorer, sai do
+      -- Neovim (senão o :q precisa de 2x). Não usamos o `auto_close` do picker
+      -- porque ele fecha o explorer ao perder o foco.
+      vim.api.nvim_create_autocmd("WinClosed", {
+        callback = function()
+          vim.schedule(function()
+            local normal, explorer = 0, false
+            for _, win in ipairs(vim.api.nvim_list_wins()) do
+              local ft = vim.bo[vim.api.nvim_win_get_buf(win)].filetype
+              if vim.api.nvim_win_get_config(win).relative == "" then
+                if ft:match("^snacks_") then explorer = true else normal = normal + 1 end
+              end
+            end
+            if explorer and normal == 0 then vim.cmd("silent! quitall") end
+          end)
+        end,
+      })
+
+      -- Explorer sempre aberto na direita ao iniciar (com ou sem arquivo/pasta
+      -- no comando). Depois de abrir, devolve o foco pro editor.
+      vim.api.nvim_create_autocmd("VimEnter", {
+        once = true,
+        callback = function()
+          -- Espera o replace_netrw (nvim <pasta>) terminar pra não abrir dois explorers.
+          vim.defer_fn(function()
+            local open = false
+            for _, win in ipairs(vim.api.nvim_list_wins()) do
+              local ft = vim.bo[vim.api.nvim_win_get_buf(win)].filetype
+              if ft == "snacks_picker_list" or ft == "snacks_layout_box" then open = true end
+            end
+            if not open then
+              local main = vim.api.nvim_get_current_win()
+              Snacks.explorer()
+              -- O picker abre com o foco (e o modo insert) no campo de busca do
+              -- explorer; sem devolver o foco ao editor, o primeiro comando
+              -- digitado cairia ali e precisaria ser repetido.
+              vim.defer_fn(function()
+                if vim.api.nvim_win_is_valid(main) then
+                  vim.cmd("stopinsert")
+                  vim.api.nvim_set_current_win(main)
+                end
+              end, 200)
+            end
+          end, 100)
+        end,
+      })
     end,
     opts = {
       explorer = {
@@ -107,6 +159,7 @@ return {
           explorer = {
             hidden = true,  -- mostra arquivos ocultos (dotfiles) por padrão
             ignored = true, -- mostra arquivos ignorados pelo git por padrão
+            layout = { layout = { position = "right" } }, -- explorer na direita
           },
         },
         -- Pickers (arquivos, grep, buffers...) abrem ocupando quase toda a
@@ -131,6 +184,11 @@ return {
       -- Destaca automaticamente outras ocorrências do símbolo sob o cursor
       -- (via LSP document highlight), sem precisar apertar nada.
       words = {},
+      -- Notificações no canto da tela (substitui o nvim-notify); só avisos e erros.
+      notifier = { enabled = true, level = vim.log.levels.WARN },
+      -- Desliga treesitter/LSP em arquivos enormes e acelera a abertura do primeiro arquivo.
+      bigfile = {},
+      quickfile = {},
     },
     keys = {
       { "<D-b>", toggle_explorer, desc = "Alternar painel de arquivos (Cmd+B)" },
@@ -165,9 +223,17 @@ return {
   -- Ícones de arquivo usados por vários plugins acima (snacks, bufferline, lualine,
   -- alpha). O Solarized Osaka (colorscheme.lua) colore os ícones no tom do tema.
   {
-    "nvim-tree/nvim-web-devicons",
+    "nvim-mini/mini.icons",
     lazy = true,
     opts = {},
+    init = function()
+      -- Plugins que ainda pedem "nvim-web-devicons" (alpha, bufferline...)
+      -- recebem a versão "fake" do mini.icons, sem instalar o devicons.
+      package.preload["nvim-web-devicons"] = function()
+        require("mini.icons").mock_nvim_web_devicons()
+        return package.loaded["nvim-web-devicons"]
+      end
+    end,
   },
 
   -- Harpoon: marca/favorita arquivos pra acesso rápido (como bookmarks do VSCode)
@@ -220,17 +286,13 @@ return {
   {
     "folke/noice.nvim",
     event = "VeryLazy",
-    dependencies = {
-      "MunifTanjim/nui.nvim",
-      "rcarriga/nvim-notify",
-    },
+    dependencies = { "MunifTanjim/nui.nvim" },
     config = function()
       require("noice").setup({
         lsp = {
           override = {
             ["vim.lsp.util.convert_input_to_markdown_lines"] = true,
             ["vim.lsp.util.stylize_markdown"] = true,
-            ["cmp.entry.get_documentation"] = true,
           },
         },
         routes = {
@@ -254,39 +316,5 @@ return {
       { "<leader>nd", function() require("noice").dismiss() end, desc = "Descartar notificações" },
       { "<leader>nh", function() require("noice").history() end, desc = "Histórico de mensagens" },
     },
-  },
-
-  -- Notify: notificações melhores (integrada com Noice)
-  {
-    "rcarriga/nvim-notify",
-    config = function()
-      require("notify").setup({
-        background_colour = "#1a1a1a",
-        fps = 30,
-        icons = {
-          DEBUG = "🐛",
-          ERROR = "❌",
-          INFO = "ℹ️",
-          TRACE = "✓",
-          WARN = "⚠️",
-        },
-        level = vim.log.levels.WARN, -- só WARN e ERROR (silencia INFO)
-        minimum_width = 50,
-        render = "default",
-        stages = "static",
-        timeout = 4000, -- aumentado: mais tempo pra ver
-        top_down = true,
-      })
-      vim.notify = require("notify")
-      
-      -- Silencia notificações do LSP (diagnostics, progress)
-      local notify = require("notify")
-      vim.notify = function(msg, level, opts)
-        if msg:match("diagnostic") or msg:match("progress") or msg:match("Initializing") then
-          return -- ignora notificações chatas do LSP
-        end
-        notify(msg, level, opts)
-      end
-    end,
   },
 }

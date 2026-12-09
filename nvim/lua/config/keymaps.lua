@@ -37,16 +37,16 @@ map("n", "[d", vim.diagnostic.goto_prev, { desc = "Diagnóstico anterior" })
 -- Ver lsp.lua pra mapeamentos reais (gd, gr, K, etc.)
 map("n", "<leader>lm", ":Mason<CR>", { desc = "Gerenciador de LSP/formatadores" })
 
--- Git avançado (além dos basics do neogit) — pickers do snacks.nvim
+-- Git avançado — pickers do snacks.nvim e lazygit
 map("n", "<leader>gh", function() Snacks.picker.git_branches() end, { desc = "Branches do Git" })
--- <leader>gc é do Neogit (commit interativo), definido em plugins/git.lua
 map("n", "<leader>gL", function() Snacks.picker.git_log() end, { desc = "Histórico de commits" })
 map("n", "<leader>gs", function() Snacks.picker.git_stash() end, { desc = "Stash do Git" })
 map("n", "<leader>gl", function() Snacks.lazygit() end, { desc = "Abrir lazygit" })
+map("n", "<leader>gg", function() Snacks.lazygit() end, { desc = "Abrir painel de git (lazygit)" })
+map("n", "<D-G>", function() Snacks.lazygit() end, { desc = "Abrir painel de git (Cmd+Shift+G)" })
+map("n", "<leader>gd", ":DiffviewOpen<CR>", { desc = "Diff do repositório (Diffview)" })
 
--- Snippets: o atalho antigo <leader>se chamava `:Telescope luasnip`, mas a
--- extensão telescope-luasnip nunca foi instalada — o comando dava erro.
--- Inserção de snippet continua funcionando pelo LSP (tab/Shift+tab).
+-- Snippets: expandem pelo blink.cmp (Tab / Shift+Tab saltam entre os campos).
 
 -- Marca/bookmarks (usando snacks ou built-in do Vim)
 map("n", "m<space>", ":BookmarksList<CR>", { desc = "Listar marcas", noremap = true })
@@ -155,3 +155,9 @@ end
 -- Sem atalho Cmd: Cmd+? é fisicamente o mesmo combo que Cmd+/ em teclado
 -- ABNT, e o macOS rouba os dois pra busca do menu Help (ver nota acima).
 map("n", "<leader>?", ":Cheatsheet<CR>", { desc = "Abrir cheat sheet" })
+
+-- Folds (dobrar código): Enter-free, fácil de lembrar
+map("n", "<leader>z", "za", { desc = "Dobrar/abrir trecho de código" })
+map("n", "<leader>Z", function()
+  vim.cmd(vim.wo.foldlevel == 0 and "normal! zR" or "normal! zM")
+end, { desc = "Dobrar/abrir todos os trechos" })

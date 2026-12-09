@@ -15,5 +15,6 @@ require("config.options")
 require("config.keymaps")
 require("config.lazy")
 require("config.autocmds")
+require("config.mouse-hover").setup()          -- Hover com o mouse (documentação ao passar por cima)
 require("config.hover-helper").setup()       -- Setup do helper de hover/documentação
 require("config.samurai-dojo").setup()       -- Setup da filosofia Samurai Code

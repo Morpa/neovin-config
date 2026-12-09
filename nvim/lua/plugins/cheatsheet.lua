@@ -1,24 +1,30 @@
--- Cheat sheet completa e pesquisável dentro do próprio Neovim: não só
--- atalhos, também comandos e fluxos comuns (ver nvim/cheatsheet.txt). Abre
--- com :Cheatsheet, <leader>? ou Cmd+? — a busca fuzzy é feita pelo Telescope,
--- que aqui existe SÓ como dependência deste plugin (a busca de arquivos/texto
--- usa os pickers do snacks.nvim). Não adianta remover o Telescope sem trocar
--- o :Cheatsheet junto.
-return {
-  "sudormrfbin/cheatsheet.nvim",
-  cmd = "Cheatsheet",
-  dependencies = {
-    "nvim-telescope/telescope.nvim",
-    "nvim-lua/plenary.nvim",
-  },
-  config = function()
-    require("cheatsheet").setup({
-      -- Só a cheat sheet personalizada deste repo (nvim/cheatsheet.txt, lida
-      -- automaticamente de ~/.config/nvim/cheatsheet.txt); sem os bundles
-      -- genéricos de linguagens/plugins que vêm por padrão (ficaria poluído).
-      bundled_cheatsheets = false,
-      bundled_plugin_cheatsheets = false,
-      include_only_installed_plugins = true,
-    })
-  end,
-}
+-- Cheat sheet pesquisável dentro do Neovim (nvim/cheatsheet.txt, formato
+-- "Descrição | comando-ou-tecla"). Abre com :Cheatsheet ou <leader>? num
+-- picker do snacks.nvim. Substitui o cheatsheet.nvim, que exigia o Telescope.
+local function open_cheatsheet()
+  local path = vim.fn.stdpath("config") .. "/cheatsheet.txt"
+  local ok, lines = pcall(vim.fn.readfile, path)
+  if not ok then
+    vim.notify("cheatsheet.txt não encontrado em " .. path, vim.log.levels.WARN)
+    return
+  end
+  local items = {}
+  for _, line in ipairs(lines) do
+    if line ~= "" and not line:match("^#") then
+      items[#items + 1] = { text = line }
+    end
+  end
+  Snacks.picker({
+    title = "Cheat sheet",
+    items = items,
+    format = "text",
+    confirm = function(picker, item)
+      picker:close()
+      if item then vim.fn.setreg("+", (item.text:match("|%s*(.-)%s*$") or item.text)) end
+    end,
+  })
+end
+
+vim.api.nvim_create_user_command("Cheatsheet", open_cheatsheet, { desc = "Abrir cheat sheet" })
+
+return {}

@@ -30,7 +30,7 @@ Mover linha (ou seleção) pra baixo | <M-Down>
 Duplicar linha (ou seleção) pra baixo | <M-S-Down>
 Indentar seleção (Cmd+]) | >gv
 Desindentar seleção (Cmd+[) | <gv
-Fechamento automático de parênteses/chaves/aspas (autopairs) | {  (  [  "  '
+Fechamento automático de parênteses/chaves/aspas (mini.pairs) | {  (  [  "  '
 
 ## lsp-e-codigo @lsp @code
 Ir para definição | gd
@@ -58,15 +58,15 @@ Forçar abrir o menu de sugestões | <C-Space>
 Fechar o menu sem confirmar | <C-e>
 
 ## git @git
-Abrir painel de git completo (Neogit, Cmd+Shift+G) | :Neogit
+Abrir painel de git completo (lazygit, Cmd+Shift+G) | <leader>gg
 Abrir o lazygit num float | <leader>gl
+Diff do repositório (Diffview) | <leader>gd
+Copiar link do GitHub da linha/seleção | <leader>gy
+Abrir a linha/seleção no GitHub | <leader>gY
 Preview do hunk de git na linha atual | :Gitsigns preview_hunk
 Alternar git blame da linha atual | :Gitsigns toggle_current_line_blame
-Dentro do Neogit: dar stage no arquivo/hunk | s
-Dentro do Neogit: tirar do stage | u
-Dentro do Neogit: descartar mudanças | x
-Dentro do Neogit: abrir caixa de commit | c
-Dentro do Neogit: push | p
+Próximo / anterior TODO nos comentários | ]t  [t
+Lista de TODOs no Trouble | <leader>xt
 
 ## testes @test @vim-test
 Rodar o teste mais próximo do cursor | <leader>tt

@@ -128,7 +128,7 @@ O resto da lista abaixo é referência — não precisa memorizar, só volta aqu
 | `Option+↑` / `↓` | Mover linha (ou seleção) para cima/baixo |
 | `Shift+Option+↓` | Duplicar linha (ou seleção) para baixo |
 | `Cmd+]` / `Cmd+[` | Indentar / desindentar |
-| `{` `(` `[` `"` `'` | Fecha automaticamente o par (nvim-autopairs) |
+| `{` `(` `[` `"` `'` | Fecha automaticamente o par (mini.pairs) |
 
 > **Teclado ABNT (Cmd+/ não funciona, abre a busca do menu Help):** em
 > teclado brasileiro, digitar `/` já exige Shift, então `Cmd+/` é fisicamente
@@ -153,7 +153,7 @@ O resto da lista abaixo é referência — não precisa memorizar, só volta aqu
 | `space x x` | Lista de diagnósticos (Trouble) |
 | `space u d` | Ligar/desligar o "dim" (escurece código fora do escopo atual) |
 
-### Autocomplete (nvim-cmp)
+### Autocomplete (blink.cmp)
 | Atalho | Ação |
 |---|---|
 | `Tab` | Se houver sugestão fantasma do Copilot, aceita ela; senão navega pro próximo item do menu (ou salta snippet) |
@@ -174,13 +174,11 @@ O resto da lista abaixo é referência — não precisa memorizar, só volta aqu
 ### Git
 | Atalho | Ação |
 |---|---|
-| `Cmd+Shift+G` | Abrir painel de git completo (Neogit) |
+| `Cmd+Shift+G` / `space g g` | Abrir painel de git completo (lazygit) |
 | `space g l` | Abrir o lazygit num float (snacks.lazygit) |
-| `s` | Dentro do Neogit: dar stage no arquivo/hunk |
-| `u` | Dentro do Neogit: tirar do stage |
-| `x` | Dentro do Neogit: descartar mudanças do arquivo/hunk |
-| `c` | Dentro do Neogit: abrir caixa de commit |
-| `p` | Dentro do Neogit: push |
+| `space g d` | Diff do repositório (Diffview) |
+| `space g y` / `space g Y` | Copiar link do GitHub / abrir no GitHub (gitlinker) |
+| `] t` / `[ t` | Próximo / anterior TODO (todo-comments) |
 
 ### Testes (vim-test)
 | Atalho | Ação |
@@ -216,9 +214,9 @@ Ghostty mesmo. `space t` agora é o grupo de **testes** (ver acima).
 O tema é o **Solarized Osaka** (variante `vivid`, com fundo transparente — o
 fundo do editor é o fundo do terminal). É o mesmo usado nos dotfiles do
 [craftzdog](https://github.com/craftzdog/dotfiles), com integração em quase
-todos os plugins (snacks, cmp, which-key, gitsigns, bufferline, treesitter,
+todos os plugins (snacks, blink, which-key, gitsigns, bufferline, treesitter,
 LSP, Mason, indent/dim/words do snacks.nvim) e nos ícones de arquivo
-(`nvim-web-devicons`).
+(`mini.icons`).
 
 Como o fundo é transparente, vale usar um tema **Solarized** também no
 Ghostty pra fechar o visual. Pra voltar pro fundo sólido, troque
@@ -238,15 +236,9 @@ Outro tema instalado:
   ficou bom no seu terminal. Se ainda estiver estranho, o suspeito é o
   `transparent = true` (fundo do editor = fundo do terminal): testar com
   `transparent = false` em `nvim/lua/plugins/colorscheme.lua`.
-- **Telescope ainda está instalado**, mas só como dependência do
-  `cheatsheet.nvim` (a busca fuzzy do `:Cheatsheet`). Todos os atalhos de
-  busca migraram pros pickers do snacks. Pra eliminar o telescope de vez,
-  seria preciso remover/migrar o cheatsheet — ver `nvim/lua/plugins/cheatsheet.lua`.
 - **`<leader>se` (explorar snippets) foi removido**: o atalho antigo chamava
-  `:Telescope luasnip`, mas a extensão `telescope-luasnip` nunca foi
-  instalada — já estava quebrado. Inserção de snippet continua pelo LSP
-  (tab/Shift+tab). Se quiser explorar snippets de novo, dá pra montar um
-  picker custom do snacks.
+  `:Telescope luasnip` e já estava quebrado. Snippets expandem pelo blink.cmp
+  (Tab/Shift+Tab). Se quiser explorar snippets, dá pra montar um picker do snacks.
 - **Rollout horizontal (clamp) tem limite**: em buffers com até 5000 linhas
   ele prende o `leftcol` ao que cabe na janela; acima disso mantém o
   comportamento nativo do Neovim (varrer tudo a cada rolagem custaria caro).

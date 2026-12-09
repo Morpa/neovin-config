@@ -4,7 +4,7 @@
 -- assume a tela é o explorer do snacks.nvim (replace_netrw, ver ui.lua).
 return {
   "goolord/alpha-nvim",
-  dependencies = { "nvim-tree/nvim-web-devicons" },
+  dependencies = { "nvim-mini/mini.icons" },
   lazy = false,
   config = function()
     local alpha = require("alpha")

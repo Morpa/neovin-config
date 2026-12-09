@@ -84,7 +84,7 @@ M.philosophy = {
   "  Cmd+Shift+L → Seleção multilinha",
   "",
   "🎨 VISUAL (Estética da Espada)",
-  "  <leader>uw → Twilight (foco no essencial)",
+  "  <leader>ud → Dim (foco no essencial)",
   "  <leader>ui → Inlay hints (pistas invisíveis)",
   "  <leader>so → Symbol outline (estrutura do castelo)",
   "",

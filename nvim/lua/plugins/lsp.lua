@@ -56,10 +56,10 @@ return {
         -- o antigo require("lspconfig").<server>.setup{}. Ainda dependemos deste plugin
         -- só pelas configurações prontas de cada servidor que ele traz (lsp/*.lua).
         "neovim/nvim-lspconfig",
-        dependencies = { "mason-lspconfig.nvim", "hrsh7th/cmp-nvim-lsp", "folke/lazydev.nvim" },
+        dependencies = { "mason-lspconfig.nvim", "saghen/blink.cmp", "folke/lazydev.nvim" },
         config = function()
-            -- cmp-nvim-lsp anuncia ao servidor que temos autocomplete "rico" disponível
-            local capabilities = require("cmp_nvim_lsp").default_capabilities()
+            -- blink.cmp anuncia ao servidor que temos autocomplete "rico" disponível
+            local capabilities = require("blink.cmp").get_lsp_capabilities()
             vim.lsp.config("*", { capabilities = capabilities })
             -- Projetos pnpm (ex: monorepos) não fazem hoist de "typescript" pra
             -- raiz do node_modules, então o ts_ls falha com "Could not find a

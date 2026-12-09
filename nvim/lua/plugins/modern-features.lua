@@ -76,44 +76,6 @@ return {
     end,
   },
 
-  -- Twilight: escurece o código fora do escopo atual enquanto você trabalha
-  {
-    "folke/twilight.nvim",
-    config = function()
-      require("twilight").setup({
-        dimming = {
-          alpha = 0.25,
-          color = { "Normal", "#ffffff" },
-          term_blend = 45,
-        },
-        context = 10,
-        line_numbers = false,
-      })
-    end,
-    keys = {
-      { "<leader>uw", ":Twilight<CR>", desc = "Alternar twilight (focus mode)" },
-    },
-  },
-
-  -- vim-illuminate: destaca automaticamente todas as ocorrências da palavra sob o cursor (sem Ctrl+D)
-  {
-    "RRethy/vim-illuminate",
-    config = function()
-      require("illuminate").configure({
-        providers = {
-          "lsp",
-          "treesitter",
-          "regex",
-        },
-        delay = 100,
-        large_file_cutoff = 2000,
-        large_file_overrides = {
-          providers = { "lsp" },
-        },
-      })
-    end,
-  },
-
   -- Gitsigns está configurado uma única vez, em git.lua (com os atalhos de
   -- stage/reset/blame). Havia um segundo bloco aqui, com outro setup() — o
   -- último a rodar vencia e ninguém sabia qual config valia.
@@ -155,23 +117,6 @@ return {
     end,
     keys = {
       { "<leader>nb", ":Navbuddy<CR>", desc = "Navbuddy (go to symbol)" },
-    },
-  },
-
-  -- Colorizer: colore automaticamente hex colors, rgb(), etc. no seu código.
-  -- catgoose/nvim-colorizer.lua é o fork mantido do norcalli (arquivado): o
-  -- antigo chamava vim.tbl_flatten, deprecado desde o Neovim 0.11, e jogava
-  -- um aviso no messages toda vez que um arquivo abria.
-  {
-    "catgoose/nvim-colorizer.lua",
-    event = "BufReadPre", -- só carrega quando um arquivo vai abrir
-    opts = {
-      filetypes = {
-        "*", -- highlight em todos os filetypes
-        css = { rgb_fn = true },
-        html = { names = false },
-      },
-      user_default_options = { names = true },
     },
   },
 }

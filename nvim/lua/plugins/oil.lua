@@ -3,7 +3,7 @@
 -- Complementa o explorador do snacks.nvim (árvore fixa) com uma edição rápida em float.
 return {
   "stevearc/oil.nvim",
-  dependencies = { "nvim-tree/nvim-web-devicons" },
+  dependencies = { "nvim-mini/mini.icons" },
   opts = {
     -- Mostra arquivos ocultos (dotfiles) por padrão. O oil não filtra
     -- arquivos ignorados pelo git, então só o show_hidden é necessário.

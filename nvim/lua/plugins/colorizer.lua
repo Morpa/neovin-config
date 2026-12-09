@@ -1,7 +1,10 @@
--- Colore o próprio texto de códigos de cor no arquivo (#ff0000, rgb(...), nomes
--- como "red") com a cor real, de fundo — útil em CSS/Tailwind e em qualquer lugar.
+-- Mostra a cor real de códigos de cor no texto (#ff0000, rgb(...)) e das
+-- classes do Tailwind (bg-red-500), como um quadradinho/fundo colorido.
 return {
-  "catgoose/nvim-colorizer.lua",
+  "brenoprata10/nvim-highlight-colors",
   event = { "BufReadPre", "BufNewFile" },
-  opts = {},
+  opts = {
+    render = "background",
+    enable_tailwind = true,
+  },
 }

@@ -126,3 +126,14 @@ vim.api.nvim_create_autocmd("BufEnter", {
         end, 0)
     end,
 })
+
+-- Dobrar/comprimir trechos de código (folds), baseado no treesitter: funções,
+-- classes, blocos e imports viram dobras automaticamente.
+-- Atalhos nativos: za alterna a dobra sob o cursor, zc fecha, zo abre,
+-- zM fecha todas, zR abre todas. Começa tudo aberto (foldlevel 99).
+vim.opt.foldmethod = "expr"
+vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+vim.opt.foldlevel = 99
+vim.opt.foldlevelstart = 99
+vim.opt.foldcolumn = "1" -- coluna fina à esquerda com o indicador de dobra
+vim.opt.fillchars:append({ foldopen = "▾", foldclose = "▸", fold = " ", foldsep = " " })

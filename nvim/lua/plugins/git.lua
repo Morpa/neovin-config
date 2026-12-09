@@ -68,8 +68,8 @@ return {
     end,
   },
 
-  -- Diffview: visualização de diff lado a lado, usada pelo Neogit ao abrir um
-  -- arquivo (também serve pra `:DiffviewOpen` / `:DiffviewFileHistory`).
+  -- Diffview: diff lado a lado e histórico de arquivo (`:DiffviewOpen` /
+  -- `:DiffviewFileHistory`). O painel de git em si é o lazygit (snacks.nvim).
   {
     "sindrets/diffview.nvim",
     cmd = {
@@ -81,27 +81,7 @@ return {
     },
   },
 
-  -- Neogit: a "aba de git" completa — lista de arquivos staged/unstaged, área de
-  -- commit, diff inline etc. É o equivalente mais próximo do painel de Source
-  -- Control do VSCode / painel de git do Zed.
-  {
-    "NeogitOrg/neogit",
-    dependencies = { "nvim-lua/plenary.nvim", "sindrets/diffview.nvim" },
-    cmd = "Neogit",
-    keys = {
-      { "<D-G>", ":Neogit<CR>", desc = "Abrir painel de git (Cmd+Shift+G)" },
-      { "<leader>gg", ":Neogit<CR>", desc = "Abrir painel de git" },
-      { "<leader>gc", ":Neogit commit<CR>", desc = "Commit interativo" },
-      { "<leader>gp", ":Neogit pull<CR>", desc = "Pull" },
-      { "<leader>gP", ":Neogit push<CR>", desc = "Push" },
-    },
-    opts = {
-      kind = "tab", -- abre em uma nova aba ao invés de split
-      disable_line_numbers = false,
-    },
-  },
-
-  -- Lazygit: TUI de git standalone num float.
+  -- Lazygit: TUI de git num float, via snacks.nvim (ver ui.lua e keymaps.lua).
 
   -- Git Conflict (Neovim 0.11+): resolver conflitos visualmente
   {
