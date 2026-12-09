@@ -19,9 +19,24 @@ return {
     dependencies = { "nvim-tree/nvim-web-devicons" },
     event = "VeryLazy",
     config = function()
+      -- Breadcrumbs do nvim-navic (caminho type > method > linha) na statusline.
+      -- Antes isso era um segundo lualine.setup() dentro de modern-features.lua,
+      -- que era sobrescrito por este e nunca aparecia.
+      local function breadcrumbs()
+        local ok, navic = pcall(require, "nvim-navic")
+        if not ok or not navic.is_available() then return "" end
+        return navic.get_location()
+      end
+
       require("lualine").setup({
-        options = { theme = "kanagawa", globalstatus = true },
+        options = {
+          theme = "auto", -- segue o colorscheme ativo (solarized-osaka)
+          globalstatus = true,
+        },
         sections = {
+          lualine_c = {
+            { breadcrumbs, cond = function() return breadcrumbs() ~= "" end },
+          },
           lualine_y = {
             "progress", -- mantém o que já vinha por padrão (% do arquivo)
           },
@@ -45,8 +60,13 @@ return {
           -- reserva o espaço da árvore de arquivos, senão as abas começam
           -- desenhando por cima dela em vez de começar depois
           offsets = {
+            -- O painel do explorer do snacks não é uma janela "normal": é um
+            -- container com filetype `snacks_layout_box` que segura os floats
+            -- da lista e do input. O bufferline só olha o filetype da janela
+            -- de topo do layout, por isso o valor antigo ("snacks_picker_list")
+            -- nunca casava e a aba era desenhada por cima do painel.
             {
-              filetype = "snacks_picker_list",
+              filetype = "snacks_layout_box",
               text = "Explorador de arquivos",
               highlight = "Directory",
               separator = true,
@@ -66,6 +86,12 @@ return {
     lazy = false,
     config = function(_, opts)
       require("snacks").setup(opts)
+      -- O snacks tem `picker.ui_select = true` (usa o próprio picker no lugar
+      -- do vim.ui.select), mas nem sempre aplica sozinho — depende de quando o
+      -- módulo do picker é carregado. Garantimos aqui, já que o
+      -- telescope-ui-select saiu de cena: sem isso, Mason e code actions
+      -- voltariam pro inputlist feio do Neovim.
+      vim.ui.select = Snacks.picker.select
       -- Registra o atalho de liga/desliga do dim (usa o helper de toggle do
       -- próprio snacks, que também mostra a descrição no which-key).
       Snacks.toggle.dim():map("<leader>ud")
@@ -83,6 +109,18 @@ return {
             ignored = true, -- mostra arquivos ignorados pelo git por padrão
           },
         },
+        -- Pickers (arquivos, grep, buffers...) abrem ocupando quase toda a
+        -- tela, como no dotfiles do craftzdog (padrão é bem menor).
+        layouts = {
+          default = { layout = { width = 0.9, height = 0.9 } },
+        },
+      },
+      -- Lazygit num float do próprio snacks (substitui o lazygit.nvim, que
+      -- precisava de autocmds pra entrar em modo insert e pro <C-q> fechar).
+      -- Requer o binário `lazygit` (instalado pelo install.sh).
+      lazygit = {
+        enabled = true,
+        configure = true, -- aplica o preset nvim-remote e sincroniza o tema
       },
       -- Guias de indentação (substitui o indent-blankline.nvim), com a guia
       -- do escopo/bloco atual destacada.
@@ -125,8 +163,7 @@ return {
   },
 
   -- Ícones de arquivo usados por vários plugins acima (snacks, bufferline, lualine,
-  -- telescope, alpha). O Kanagawa (colorscheme.lua) tem integração nativa com o
-  -- nvim-web-devicons e colore os ícones no tom do tema.
+  -- alpha). O Solarized Osaka (colorscheme.lua) colore os ícones no tom do tema.
   {
     "nvim-tree/nvim-web-devicons",
     lazy = true,
@@ -139,30 +176,33 @@ return {
     branch = "harpoon2",
     dependencies = { "nvim-lua/plenary.nvim" },
     config = function()
-      local harpoon = require("harpoon")
-      harpoon:setup({})
-      local conf = require("telescope.config").values
-      local function toggle_telescope(harpoon_files)
-        local file_paths = {}
-        for _, item in ipairs(harpoon_files.items) do
-          table.insert(file_paths, item.value)
-        end
-        require("telescope.pickers")
-          .new({}, {
-            prompt_title = "Harpoon",
-            finder = require("telescope.finders").new_table({
-              results = file_paths,
-            }),
-            previewer = conf.file_previewer({}),
-            sorter = conf.generic_sorter({}),
-          })
-          :find_map_apply(require("telescope.actions"), require("telescope.actions").select_default)
-      end
+      require("harpoon"):setup({})
     end,
     keys = {
       { "<leader>ha", function() require("harpoon"):list():add() end, desc = "Harpoon add" },
       { "<leader>hr", function() require("harpoon"):list():remove() end, desc = "Harpoon remove" },
-      { "<leader>hm", function() require("harpoon").ui:toggle_quick_menu(require("harpoon"):list()) end, desc = "Harpoon menu" },
+      -- Menu do harpoon num picker do snacks (antes usava um picker do
+      -- Telescope montado à mão aqui dentro).
+      {
+        "<leader>hm",
+        function()
+          local list = require("harpoon"):list()
+          local items = {}
+          for i, item in ipairs(list.items) do
+            items[#items + 1] = { text = string.format("%d: %s", i, item.value), file = item.value, idx = i }
+          end
+          Snacks.picker({
+            title = "Harpoon",
+            items = items,
+            format = "text",
+            confirm = function(picker, item)
+              picker:close()
+              require("harpoon"):list():select(item.idx)
+            end,
+          })
+        end,
+        desc = "Harpoon menu",
+      },
       { "<leader>h1", function() require("harpoon"):list():select(1) end, desc = "Harpoon 1" },
       { "<leader>h2", function() require("harpoon"):list():select(2) end, desc = "Harpoon 2" },
       { "<leader>h3", function() require("harpoon"):list():select(3) end, desc = "Harpoon 3" },

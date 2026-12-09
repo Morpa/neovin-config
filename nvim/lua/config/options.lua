@@ -40,6 +40,12 @@ opt.incsearch = true
 opt.termguicolors = true -- cores de 24-bit (necessário pra temas modernos)
 opt.background = "dark"
 opt.mouse = "a"          -- mouse funciona em todos os modos (clicar em abas, ícones, redimensionar painel etc.)
+
+-- Quanto o trackpad/roda do mouse desloca a rolagem. O padrão do Neovim é
+-- "ver:3,hor:6" — 6 colunas por evento de rolagem horizontal, o que faz a
+-- visão saltar pro lado. Com "hor:1" cada passo move 1 coluna, dando controle
+-- fino tanto no código quanto na lista do painel lateral.
+opt.mousescroll = "ver:3,hor:1"
 vim.g.guifont = "Iosevka Nerd Font Propo:h16"
 if vim.g.neovide then
     vim.o.guifont = vim.g.guifont

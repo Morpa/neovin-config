@@ -1,5 +1,5 @@
 -- Atalhos de teclado. <leader> = barra de espaço (definido em options.lua)
--- Muitos desses atalhos só funcionam depois que os plugins carregarem (telescope, snacks etc.)
+-- Muitos desses atalhos só funcionam depois que os plugins carregarem (snacks etc.)
 local map = vim.keymap.set
 
 -- Movimentação entre janelas (splits) com Ctrl+hjkl, como em qualquer editor com painéis
@@ -22,11 +22,11 @@ map("n", "<leader>bd", ":bdelete<CR>", { desc = "Fechar buffer" })
 map("n", "<leader>w", ":w<CR>", { desc = "Salvar arquivo" })
 map("n", "<leader>q", ":q<CR>", { desc = "Fechar janela" })
 
--- Busca fuzzy (telescope), equivalente ao Cmd+P / Cmd+Shift+F do Zed
-map("n", "<leader>ff", ":Telescope find_files<CR>", { desc = "Buscar arquivos" })
-map("n", "<leader>fg", ":Telescope live_grep<CR>", { desc = "Buscar texto no projeto" })
-map("n", "<leader>fb", ":Telescope buffers<CR>", { desc = "Buscar entre buffers abertos" })
-map("n", "<leader>fr", ":Telescope oldfiles<CR>", { desc = "Arquivos recentes" })
+-- Busca fuzzy (pickers do snacks.nvim), equivalente ao Cmd+P / Cmd+Shift+F do Zed
+map("n", "<leader>ff", function() Snacks.picker.files() end, { desc = "Buscar arquivos" })
+map("n", "<leader>fg", function() Snacks.picker.grep() end, { desc = "Buscar texto no projeto" })
+map("n", "<leader>fb", function() Snacks.picker.buffers() end, { desc = "Buscar entre buffers abertos" })
+map("n", "<leader>fr", function() Snacks.picker.recent() end, { desc = "Arquivos recentes" })
 
 -- Diagnósticos (erros/avisos do LSP), equivalente ao painel de problemas do Zed
 map("n", "<leader>xx", ":Trouble diagnostics toggle<CR>", { desc = "Alternar lista de diagnósticos" })
@@ -37,13 +37,16 @@ map("n", "[d", vim.diagnostic.goto_prev, { desc = "Diagnóstico anterior" })
 -- Ver lsp.lua pra mapeamentos reais (gd, gr, K, etc.)
 map("n", "<leader>lm", ":Mason<CR>", { desc = "Gerenciador de LSP/formatadores" })
 
--- Git avançado (além dos basics do neogit)
-map("n", "<leader>gh", ":Telescope git_branches<CR>", { desc = "Branches do Git" })
-map("n", "<leader>gc", ":Telescope git_commits<CR>", { desc = "Commits do Git" })
-map("n", "<leader>gs", ":Telescope git_stash<CR>", { desc = "Stash do Git" })
+-- Git avançado (além dos basics do neogit) — pickers do snacks.nvim
+map("n", "<leader>gh", function() Snacks.picker.git_branches() end, { desc = "Branches do Git" })
+-- <leader>gc é do Neogit (commit interativo), definido em plugins/git.lua
+map("n", "<leader>gL", function() Snacks.picker.git_log() end, { desc = "Histórico de commits" })
+map("n", "<leader>gs", function() Snacks.picker.git_stash() end, { desc = "Stash do Git" })
+map("n", "<leader>gl", function() Snacks.lazygit() end, { desc = "Abrir lazygit" })
 
--- Snippets e autocomplete
-map("n", "<leader>se", ":Telescope luasnip<CR>", { desc = "Explorar snippets" })
+-- Snippets: o atalho antigo <leader>se chamava `:Telescope luasnip`, mas a
+-- extensão telescope-luasnip nunca foi instalada — o comando dava erro.
+-- Inserção de snippet continua funcionando pelo LSP (tab/Shift+tab).
 
 -- Marca/bookmarks (usando snacks ou built-in do Vim)
 map("n", "m<space>", ":BookmarksList<CR>", { desc = "Listar marcas", noremap = true })
@@ -104,10 +107,10 @@ map("v", "<leader>/", "gc", { desc = "Comentar/descomentar seleção", remap = t
 
 -- Ctrl+P busca arquivo, Ctrl+F busca dentro do arquivo atual, Ctrl+Shift+F busca
 -- texto no projeto — igual ao Zed
-map("n", "<C-p>", ":Telescope find_files<CR>", { desc = "Buscar arquivo (Ctrl+P)" })
+map("n", "<C-p>", function() Snacks.picker.files() end, { desc = "Buscar arquivo (Ctrl+P)" })
 map("n", "<C-f>", "/", { desc = "Buscar no arquivo atual, inline (Ctrl+F)" })
-map("n", "<C-S-f>", ":Telescope live_grep<CR>", { desc = "Buscar texto no projeto (Ctrl+Shift+F)" })
-map("n", "<C-S-p>", ":Telescope commands<CR>", { desc = "Paleta de comandos (Ctrl+Shift+P)" })
+map("n", "<C-S-f>", function() Snacks.picker.grep() end, { desc = "Buscar texto no projeto (Ctrl+Shift+F)" })
+map("n", "<C-S-p>", function() Snacks.picker.commands() end, { desc = "Paleta de comandos (Ctrl+Shift+P)" })
 
 -- n/N navegam pra próxima/anterior ocorrência da busca; o hlslens só
 -- adiciona o contador "3/12" perto do cursor (o comportamento de navegação

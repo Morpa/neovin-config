@@ -3,10 +3,10 @@
 # Formato: "Descrição | comando-ou-tecla"
 
 ## arquivos-e-projeto @files @project
-Buscar arquivo pelo nome (Cmd+P) | :Telescope find_files
+Buscar arquivo pelo nome (Cmd+P) | <C-p>
 Buscar dentro do arquivo atual, inline (Cmd+F, n/N navega, Esc limpa) | /
-Buscar texto em todo o projeto (Cmd+Shift+F) | :Telescope live_grep
-Paleta de comandos (Cmd+Shift+P) | :Telescope commands
+Buscar texto em todo o projeto (Cmd+Shift+F) | <C-S-f>
+Paleta de comandos (Cmd+Shift+P) | <C-S-p>
 Arquivos recentes | <leader>fr
 Buscar entre buffers abertos | <leader>fb
 Mostrar/esconder árvore de arquivos (Cmd+B) | <D-b>
@@ -59,7 +59,7 @@ Fechar o menu sem confirmar | <C-e>
 
 ## git @git
 Abrir painel de git completo (Neogit, Cmd+Shift+G) | :Neogit
-Status do git estilo :Git (fugitive) | :Git
+Abrir o lazygit num float | <leader>gl
 Preview do hunk de git na linha atual | :Gitsigns preview_hunk
 Alternar git blame da linha atual | :Gitsigns toggle_current_line_blame
 Dentro do Neogit: dar stage no arquivo/hunk | s
@@ -74,10 +74,6 @@ Rodar todos os testes do arquivo atual | <leader>tf
 Rodar a suíte de testes inteira | <leader>ta
 Repetir o último teste rodado | <leader>tl
 Ir para o arquivo de teste correspondente | <leader>tv
-
-## terminal @terminal
-Abrir/esconder terminal (toggleterm) | :ToggleTerm
-Sair do modo de digitação dentro do terminal | <Esc>
 
 ## janelas-e-splits @windows @splits
 Mover entre janelas: esquerda/baixo/cima/direita | <C-h> <C-j> <C-k> <C-l>

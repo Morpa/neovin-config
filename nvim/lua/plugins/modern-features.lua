@@ -34,22 +34,9 @@ return {
         separator = " > ",
       })
 
-      -- Integra com lualine (mostrar breadcrumbs na statusline)
-      local status_ok, lualine = pcall(require, "lualine")
-      if status_ok then
-        lualine.setup({
-          options = { theme = "kanagawa", globalstatus = true },
-          sections = {
-            lualine_c = {
-              {
-                function() return require("nvim-navic").get_location() end,
-                cond = function() return require("nvim-navic").is_available() end,
-              },
-            },
-            lualine_y = { "progress" },
-          },
-        })
-      end
+      -- Os breadcrumbs aparecem na statusline via lualine (configurado em
+      -- ui.lua). Aqui havia um segundo lualine.setup() que era sobrescrito
+      -- pelo do ui.lua — o navic nunca chegava a aparecer de verdade.
     end,
   },
 
@@ -127,29 +114,9 @@ return {
     end,
   },
 
-  -- Gitsigns avançado com inline diffs (mostra o diff inline, não só a marca)
-  {
-    "lewis6991/gitsigns.nvim",
-    event = { "BufReadPre", "BufNewFile" },
-    config = function()
-      require("gitsigns").setup({
-        signs = {
-          add = { text = "│" },
-          change = { text = "│" },
-          delete = { text = "_" },
-          topdelete = { text = "‾" },
-          changedelete = { text = "~" },
-        },
-        current_line_blame = true, -- mostra o blame da linha atual na statusline
-        current_line_blame_opts = {
-          virt_text = true,
-          virt_text_pos = "eol",
-          delay = 1000,
-        },
-        diff_opts = { internal = true },
-      })
-    end,
-  },
+  -- Gitsigns está configurado uma única vez, em git.lua (com os atalhos de
+  -- stage/reset/blame). Havia um segundo bloco aqui, com outro setup() — o
+  -- último a rodar vencia e ninguém sabia qual config valia.
 
   -- Navbuddy: navegação ao estilo "Go to symbol" de forma interativa
   {
@@ -191,15 +158,20 @@ return {
     },
   },
 
-  -- Colorizer: colore automaticamente hex colors, rgb(), etc. no seu código
+  -- Colorizer: colore automaticamente hex colors, rgb(), etc. no seu código.
+  -- catgoose/nvim-colorizer.lua é o fork mantido do norcalli (arquivado): o
+  -- antigo chamava vim.tbl_flatten, deprecado desde o Neovim 0.11, e jogava
+  -- um aviso no messages toda vez que um arquivo abria.
   {
-    "norcalli/nvim-colorizer.lua",
-    config = function()
-      require("colorizer").setup({
-        "*", -- highlight all filetypes
+    "catgoose/nvim-colorizer.lua",
+    event = "BufReadPre", -- só carrega quando um arquivo vai abrir
+    opts = {
+      filetypes = {
+        "*", -- highlight em todos os filetypes
         css = { rgb_fn = true },
         html = { names = false },
-      }, { names = true })
-    end,
+      },
+      user_default_options = { names = true },
+    },
   },
 }

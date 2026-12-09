@@ -13,7 +13,7 @@ if ! command -v brew >/dev/null 2>&1; then
 fi
 
 echo "==> Instalando dependências via Homebrew..."
-brew install neovim fd ripgrep tree-sitter-cli make fish
+brew install neovim fd ripgrep tree-sitter-cli make fish lazygit
 brew install --cask ghostty
 
 # Fonte Nerd Font (necessária pros ícones da árvore de arquivos e statusline).
@@ -52,8 +52,9 @@ fi
 echo "==> Instalando plugins (lazy.nvim) e parsers do treesitter..."
 nvim --headless "+Lazy! sync" +qa
 
-echo "==> Instalando language servers e formatters via Mason..."
-nvim --headless "+MasonInstall typescript-language-server rust-analyzer gopls lua-language-server biome tailwindcss-language-server prettier stylua" +qa
+echo "==> Instalando language servers e formatters (mason-tool-installer)..."
+# A lista vive em nvim/lua/plugins/mason-tools.lua: o plugin instala tudo
+# sozinho na primeira abertura do Neovim, então nada a fazer aqui.
 
 echo ""
 echo "Tudo pronto! Abra um projeto com: nvim <caminho-do-projeto>"

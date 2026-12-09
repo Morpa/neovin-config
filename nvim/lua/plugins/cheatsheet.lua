@@ -1,6 +1,9 @@
 -- Cheat sheet completa e pesquisável dentro do próprio Neovim: não só
 -- atalhos, também comandos e fluxos comuns (ver nvim/cheatsheet.txt). Abre
--- com :Cheatsheet, <leader>? ou Cmd+? — busca fuzzy via Telescope.
+-- com :Cheatsheet, <leader>? ou Cmd+? — a busca fuzzy é feita pelo Telescope,
+-- que aqui existe SÓ como dependência deste plugin (a busca de arquivos/texto
+-- usa os pickers do snacks.nvim). Não adianta remover o Telescope sem trocar
+-- o :Cheatsheet junto.
 return {
   "sudormrfbin/cheatsheet.nvim",
   cmd = "Cheatsheet",

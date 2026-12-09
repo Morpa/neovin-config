@@ -1,39 +1,22 @@
--- Kanagawa: tema principal da configuração. Mantém o editor com um visual
--- escuro e forte contraste, com destaque para syntax e integração com plugins
--- como snacks, cmp, telescope, which-key, gitsigns, treesitter, LSP e Mason.
+-- Solarized Osaka: tema principal da configuração (o mesmo usado nos
+-- dotfiles do craftzdog). Escolhido por ser bonito, ter bom contraste e
+-- integrar com os principais plugins (snacks, cmp, which-key, gitsigns,
+-- bufferline, treesitter, LSP e Mason).
+--
+-- transparent = true: o fundo do editor é o fundo do terminal (Ghostty),
+-- então vale usar um tema Solarized lá também pra fechar o visual.
 return {
   {
-    "rebelot/kanagawa.nvim",
+    "craftzdog/solarized-osaka.nvim",
     lazy = false,    -- tema ativo, carrega logo na inicialização
     priority = 1000, -- antes de qualquer outro plugin, evita "flash" sem cor
-    config = function()
-      require("kanagawa").setup({
-        theme = "wave",
-        compile = false,
-        undercurl = true,
-        commentStyle = { italic = true },
-        functionStyle = {},
-        keywordStyle = { italic = true },
-        statementStyle = { bold = true },
-        typeStyle = {},
-        transparent = false,
-        dimInactive = false,
-        terminalColors = true,
-        colors = {
-          palette = {},
-          theme = {
-            all = {
-              ui = {
-                bg_gutter = "none",
-              },
-            },
-          },
-        },
-        overrides = function()
-          return {}
-        end,
-      })
-      vim.cmd.colorscheme("kanagawa-wave")
+    opts = {
+      style = "vivid",   -- variante mais saturada (a default é "dark")
+      transparent = true -- fundo = fundo do terminal
+    },
+    config = function(_, opts)
+      require("solarized-osaka").setup(opts)
+      vim.cmd.colorscheme("solarized-osaka")
     end,
   },
 }

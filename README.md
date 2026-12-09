@@ -56,7 +56,7 @@ conteúdo em `nvim/cheatsheet.txt`. Abra com:
 `Cmd+/`, ver aviso na seção **Edição** abaixo.)
 
 E busque por qualquer palavra (`git`, `teste`, `tema`, `lazy` etc.) — o
-Telescope filtra em tempo real.
+filtro é em tempo real.
 
 > Também dá pra apertar `space` sozinho e esperar ~1 segundo — o **which-key**
 > mostra na tela todos os atalhos disponíveis a partir dali (agrupados por
@@ -102,7 +102,7 @@ O resto da lista abaixo é referência — não precisa memorizar, só volta aqu
 | `-` | Editar arquivos/pastas como texto (oil.nvim) |
 
 > `Cmd+F` busca só no arquivo aberto (inline, nativo do Vim). `Cmd+Shift+F`
-> busca em todo o projeto (Telescope, abre um popup com os resultados). Use
+> busca em todo o projeto (snacks.nvim, abre um popup com os resultados). Use
 > `Cmd+F` quando já sabe em que arquivo está o trecho; `Cmd+Shift+F` quando
 > não sabe em qual arquivo procurar.
 
@@ -175,7 +175,7 @@ O resto da lista abaixo é referência — não precisa memorizar, só volta aqu
 | Atalho | Ação |
 |---|---|
 | `Cmd+Shift+G` | Abrir painel de git completo (Neogit) |
-| `:Git` | Status de git estilo clássico (vim-fugitive) |
+| `space g l` | Abrir o lazygit num float (snacks.lazygit) |
 | `s` | Dentro do Neogit: dar stage no arquivo/hunk |
 | `u` | Dentro do Neogit: tirar do stage |
 | `x` | Dentro do Neogit: descartar mudanças do arquivo/hunk |
@@ -192,11 +192,8 @@ O resto da lista abaixo é referência — não precisa memorizar, só volta aqu
 | `space t v` | Ir para o arquivo de teste correspondente |
 
 ### Terminal
-| Atalho | Ação |
-|---|---|
-| `space t` | Abrir/esconder terminal integrado (toggleterm) |
-| `Esc` | Sair do modo de digitação (dentro do terminal) |
-| digitar `exit` | Encerrar o shell e fechar o painel sozinho |
+O terminal integrado (toggleterm) foi removido da config — uso o terminal do
+Ghostty mesmo. `space t` agora é o grupo de **testes** (ver acima).
 
 ### Janelas / splits
 | Atalho | Ação |
@@ -216,15 +213,51 @@ O resto da lista abaixo é referência — não precisa memorizar, só volta aqu
 
 ## Tema
 
-O tema é o **Catppuccin** (flavour `mocha`, escuro) — único colorscheme
-instalado, com integração nativa em quase todos os plugins (snacks, cmp,
-telescope, which-key, gitsigns, bufferline, treesitter, LSP, Mason,
-indent/dim/words do snacks.nvim) e também nos ícones de arquivo (`nvim-web-devicons`).
+O tema é o **Solarized Osaka** (variante `vivid`, com fundo transparente — o
+fundo do editor é o fundo do terminal). É o mesmo usado nos dotfiles do
+[craftzdog](https://github.com/craftzdog/dotfiles), com integração em quase
+todos os plugins (snacks, cmp, which-key, gitsigns, bufferline, treesitter,
+LSP, Mason, indent/dim/words do snacks.nvim) e nos ícones de arquivo
+(`nvim-web-devicons`).
 
-Pra trocar de flavour (`latte`, `frappe`, `macchiato`, `mocha`):
+Como o fundo é transparente, vale usar um tema **Solarized** também no
+Ghostty pra fechar o visual. Pra voltar pro fundo sólido, troque
+`transparent = false` em `nvim/lua/plugins/colorscheme.lua`.
+
+Outro tema instalado:
 ```vim
-:colorscheme catppuccin-latte
+:colorscheme kanagawa-wave
 ```
+
+## Pendências (o que ainda falta fazer)
+
+- **Conferir o visual.** A troca pro Solarized Osaka (transparente) e a
+  correção do offset da aba do bufferline foram testadas em terminal fake
+  (via pty) e o layout sai correto — aba alinhada com o painel (40 colunas),
+  sem erros no `:messages` — mas falta você abrir e confirmar que o visual
+  ficou bom no seu terminal. Se ainda estiver estranho, o suspeito é o
+  `transparent = true` (fundo do editor = fundo do terminal): testar com
+  `transparent = false` em `nvim/lua/plugins/colorscheme.lua`.
+- **Telescope ainda está instalado**, mas só como dependência do
+  `cheatsheet.nvim` (a busca fuzzy do `:Cheatsheet`). Todos os atalhos de
+  busca migraram pros pickers do snacks. Pra eliminar o telescope de vez,
+  seria preciso remover/migrar o cheatsheet — ver `nvim/lua/plugins/cheatsheet.lua`.
+- **`<leader>se` (explorar snippets) foi removido**: o atalho antigo chamava
+  `:Telescope luasnip`, mas a extensão `telescope-luasnip` nunca foi
+  instalada — já estava quebrado. Inserção de snippet continua pelo LSP
+  (tab/Shift+tab). Se quiser explorar snippets de novo, dá pra montar um
+  picker custom do snacks.
+- **Rollout horizontal (clamp) tem limite**: em buffers com até 5000 linhas
+  ele prende o `leftcol` ao que cabe na janela; acima disso mantém o
+  comportamento nativo do Neovim (varrer tudo a cada rolagem custaria caro).
+  Ver `nvim/lua/config/autocmds.lua`.
+- **LSP de TypeScript**: segue `ts_ls` com pin do `typescript@5` (fora do
+  escopo desta rodada). Os dotfiles do craftzdog usam `vtsls` — migrar é
+  opcional e pode quebrar coisas, então ficou pendente.
+- **Mason**: a fonte única é `nvim/lua/plugins/mason-tools.lua` e o
+  `install.sh` não instala mais nada via Mason. Falta validar num Mac novo
+  (rodar só o `install.sh` + abrir o Neovim e conferir se todos os servers
+  sobem).
 
 ## Atualizar este backup depois de mexer na config
 

@@ -29,9 +29,9 @@ return {
 
     -- Botões de ação rápida com tema SAMURAI 🗡️
     dashboard.section.buttons.val = {
-      dashboard.button("f", "🔍 Buscar caminho (Ninja Scout)", ":Telescope find_files<CR>"),
-      dashboard.button("r", "⏳ Recentes (Memória Samurai)", ":Telescope oldfiles<CR>"),
-      dashboard.button("g", "🔎 Procurar no código (Busca Profunda)", ":Telescope live_grep<CR>"),
+      dashboard.button("f", "🔍 Buscar caminho (Ninja Scout)", "<cmd>lua Snacks.picker.files()<CR>"),
+      dashboard.button("r", "⏳ Recentes (Memória Samurai)", "<cmd>lua Snacks.picker.recent()<CR>"),
+      dashboard.button("g", "🔎 Procurar no código (Busca Profunda)", "<cmd>lua Snacks.picker.grep()<CR>"),
       dashboard.button("c", "⚙️  Configuração (Temperar a Lâmina)", ":edit $MYVIMRC<CR>"),
       dashboard.button("l", "🛠️  Ferramentas (Forja)", ":Mason<CR>"),
       dashboard.button("q", "🚪 Retirar-se (Seppuku)", ":qa<CR>"),
